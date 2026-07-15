@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade Calculator — 1v1Center</title>
+<meta name="description" content="Calculate your current weighted grade and find out what you need on remaining work to hit your target.">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="tag"><span>1V1</span></span> Center</a>
+    <nav class="nav-links">
+      <a href="../index.html" data-nav="index.html">Home</a>
+      <a href="../index.html#tools" data-nav="tools">Tools</a>
+      <a href="pomodoro.html" data-nav="pomodoro.html">Study Timer</a>
+      <a href="gpa.html" data-nav="gpa.html">GPA</a>
+    </nav>
+    <a class="btn btn-primary" href="../index.html#tools">All tools</a>
+  </div>
+</div>
+
+<div class="tool-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> / <a href="../index.html#tools">Tools</a> / Grade Calculator</div>
+    <span class="badge">Matchup 02</span>
+    <h1 class="mt-12">Grade Calculator</h1>
+    <p>Enter each category's weight and, if you have it, your score. Leave a score blank for work you haven't gotten back — the calculator will tell you what you need there to hit your target.</p>
+  </div>
+</div>
+
+<div class="container tool-body">
+
+  <div class="panel">
+    <h3>Grade Categories</h3>
+    <table class="data-table" id="cat-table">
+      <thead>
+        <tr><th style="width:40%">Category</th><th style="width:24%">Weight %</th><th style="width:24%">Score % (optional)</th><th></th></tr>
+      </thead>
+      <tbody id="cat-rows"></tbody>
+    </table>
+    <button class="btn btn-ghost mt-24" id="add-row" type="button">+ Add category</button>
+
+    <div class="field mt-24" style="border-top:1px solid var(--line-soft); padding-top:20px;">
+      <label for="target-grade">Target overall grade %</label>
+      <input type="number" id="target-grade" min="0" max="100" step="0.5" value="90">
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Result</h3>
+    <div class="result-label">Current grade (graded work only)</div>
+    <div class="result-big" id="current-grade">0.0%</div>
+
+    <div class="mt-24">
+      <div class="stat-line"><span>Weight entered</span><span class="v" id="weight-total">0%</span></div>
+      <div class="stat-line"><span>Weight already graded</span><span class="v" id="weight-graded">0%</span></div>
+      <div class="stat-line"><span>Weight remaining</span><span class="v" id="weight-remaining">0%</span></div>
+      <div class="stat-line"><span>Score needed on the rest</span><span class="v" id="needed-score">—</span></div>
+    </div>
+    <p class="small-note" id="feasibility-note"></p>
+  </div>
+
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <p>© 2026 1v1Center. Built for students, by students. No data leaves your browser.</p>
+    <div class="footer-links">
+      <a href="gpa.html">GPA</a>
+      <a href="grades.html">Grades</a>
+      <a href="pomodoro.html">Timer</a>
+      <a href="words.html">Words</a>
+      <a href="units.html">Units</a>
+      <a href="flashcards.html">Flashcards</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script>
+const rowsEl = document.getElementById('cat-rows');
+let rowId = 0;
+
+function addRow(name = '', weight = '', score = ''){
+  rowId++;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="cat-name" placeholder="e.g. Homework" value="${name}"></td>
+    <td><input type="number" class="cat-weight" min="0" max="100" step="0.5" placeholder="%" value="${weight}"></td>
+    <td><input type="number" class="cat-score" min="0" max="100" step="0.5" placeholder="not graded yet" value="${score}"></td>
+    <td><button class="row-remove" type="button" title="Remove category">✕</button></td>
+  `;
+  rowsEl.appendChild(tr);
+  tr.querySelector('.row-remove').addEventListener('click', () => { tr.remove(); calculate(); });
+  tr.querySelectorAll('input').forEach(el => el.addEventListener('input', calculate));
+}
+
+function calculate(){
+  let weightTotal = 0, weightGraded = 0, pointsGraded = 0;
+
+  rowsEl.querySelectorAll('tr').forEach(tr => {
+    const weight = parseFloat(tr.querySelector('.cat-weight').value) || 0;
+    const scoreRaw = tr.querySelector('.cat-score').value;
+    weightTotal += weight;
+    if (scoreRaw !== ''){
+      const score = parseFloat(scoreRaw) || 0;
+      weightGraded += weight;
+      pointsGraded += weight * score;
+    }
+  });
+
+  const currentGrade = weightGraded > 0 ? pointsGraded / weightGraded : 0;
+  const weightRemaining = Math.max(weightTotal - weightGraded, 0);
+
+  document.getElementById('current-grade').textContent = currentGrade.toFixed(1) + '%';
+  document.getElementById('weight-total').textContent = weightTotal.toFixed(1) + '%';
+  document.getElementById('weight-graded').textContent = weightGraded.toFixed(1) + '%';
+  document.getElementById('weight-remaining').textContent = weightRemaining.toFixed(1) + '%';
+
+  const target = parseFloat(document.getElementById('target-grade').value) || 0;
+  const neededEl = document.getElementById('needed-score');
+  const noteEl = document.getElementById('feasibility-note');
+
+  if (weightRemaining <= 0){
+    neededEl.textContent = '—';
+    noteEl.textContent = weightTotal > 0
+      ? 'Everything entered is already graded — this is your final grade.'
+      : 'Add at least one category with a weight to see results.';
+    return;
+  }
+
+  const neededPoints = target * weightTotal - pointsGraded;
+  const neededScore = neededPoints / weightRemaining;
+  neededEl.textContent = neededScore.toFixed(1) + '%';
+
+  if (neededScore > 100){
+    noteEl.textContent = `Even a perfect score on the rest gets you to ${((pointsGraded + 100*weightRemaining)/weightTotal).toFixed(1)}% — below your ${target}% target.`;
+  } else if (neededScore < 0){
+    noteEl.textContent = `You've already secured your ${target}% target based on graded work alone.`;
+  } else {
+    noteEl.textContent = `That's the average score you need across the remaining ${weightRemaining.toFixed(1)}% of weight.`;
+  }
+}
+
+document.getElementById('add-row').addEventListener('click', () => addRow());
+document.getElementById('target-grade').addEventListener('input', calculate);
+
+// seed example rows
+addRow('Homework', 20, 92);
+addRow('Midterm', 30, 84);
+addRow('Final Exam', 35, '');
+addRow('Participation', 15, 100);
+calculate();
+</script>
+</body>
+</html>

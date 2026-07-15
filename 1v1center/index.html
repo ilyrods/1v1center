@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1v1Center — Study Tools Built for the Matchup</title>
+<meta name="description" content="Free tools for students: GPA calculator, grade calculator, pomodoro timer, word counter, unit converter, and flashcard trainer.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230B1020%22/><text x=%2250%22 y=%2266%22 font-size=%2255%22 text-anchor=%22middle%22 fill=%22%23C6FF3A%22 font-family=%22Arial%22 font-weight=%22bold%22>1v1</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="tag"><span>1V1</span></span> Center
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" data-nav="index.html">Home</a>
+      <a href="index.html#tools" data-nav="tools">Tools</a>
+      <a href="tools/pomodoro.html" data-nav="pomodoro.html">Study Timer</a>
+      <a href="tools/gpa.html" data-nav="gpa.html">GPA</a>
+    </nav>
+    <a class="btn btn-primary" href="index.html#tools">Enter the Center</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Free · No sign-up · Runs in your browser</span>
+      <h1>Every assignment is a <span class="vs">1-on-1.</span><br>Show up trained.</h1>
+      <p class="lead">1v1Center is a corner for students to warm up before the real matchup — the exam, the deadline, the GPA on the line. Six focused tools, zero clutter, nothing to install.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#tools">Browse the tools</a>
+        <a class="btn btn-ghost" href="tools/pomodoro.html">Start a study session →</a>
+      </div>
+    </div>
+
+    <div class="scoreboard" aria-hidden="false">
+      <div class="scoreboard-head">
+        <span>Match Center</span>
+        <span class="live">Live</span>
+      </div>
+      <div class="score-rows">
+        <div class="score-row">
+          <span class="label">Tools on the roster</span>
+          <span class="digits"><span data-count="6">0</span></span>
+        </div>
+        <div class="score-row">
+          <span class="label">Avg. focus round</span>
+          <span class="digits"><span data-count="25">0</span><span class="unit">min</span></span>
+        </div>
+        <div class="score-row">
+          <span class="label">Cost to play</span>
+          <span class="digits">$<span data-count="0">0</span></span>
+        </div>
+        <div class="score-row">
+          <span class="label">Accounts required</span>
+          <span class="digits"><span data-count="0">0</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="strip">
+  <div class="container strip-grid">
+    <div class="strip-item">
+      <span class="n">Round 1</span>
+      <h4>Pick your tool</h4>
+      <p>Six matchups, one for every kind of prep — grades, focus, memory, words.</p>
+    </div>
+    <div class="strip-item">
+      <span class="n">Round 2</span>
+      <h4>Work in the browser</h4>
+      <p>Everything runs client-side. No installs, no accounts, no waiting on a server.</p>
+    </div>
+    <div class="strip-item">
+      <span class="n">Round 3</span>
+      <h4>Track your numbers</h4>
+      <p>See the GPA, the grade, the word count — the real score — before it counts.</p>
+    </div>
+    <div class="strip-item">
+      <span class="n">Round 4</span>
+      <h4>Walk in prepared</h4>
+      <p>Close the tab and take the result with you. Nothing saved, nothing tracked.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tools">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">The Roster</span>
+        <h2>Six tools. Zero busywork.</h2>
+      </div>
+      <p>Each one solves a single problem well — pick the matchup you're facing today.</p>
+    </div>
+
+    <div class="matchup-grid">
+
+      <a class="matchup-card" href="tools/gpa.html">
+        <div class="card-top">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+          </div>
+          <span class="card-num">01</span>
+        </div>
+        <h3>GPA Calculator</h3>
+        <p>Add your courses, credits, and letter grades to get your semester and cumulative GPA instantly.</p>
+        <span class="card-link">Enter matchup <span class="arrow">→</span></span>
+      </a>
+
+      <a class="matchup-card" href="tools/grades.html">
+        <div class="card-top">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+          </div>
+          <span class="card-num">02</span>
+        </div>
+        <h3>Grade Calculator</h3>
+        <p>Weight your assignments, midterms, and finals to see your current grade — and what you need on what's left.</p>
+        <span class="card-link">Enter matchup <span class="arrow">→</span></span>
+      </a>
+
+      <a class="matchup-card" href="tools/pomodoro.html">
+        <div class="card-top">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          </div>
+          <span class="card-num">03</span>
+        </div>
+        <h3>Study Timer</h3>
+        <p>A focus / break timer built on the Pomodoro method, with adjustable rounds so you can set your own pace.</p>
+        <span class="card-link">Enter matchup <span class="arrow">→</span></span>
+      </a>
+
+      <a class="matchup-card" href="tools/words.html">
+        <div class="card-top">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
+          </div>
+          <span class="card-num">04</span>
+        </div>
+        <h3>Word &amp; Character Counter</h3>
+        <p>Paste your essay to check word count, character count, reading time, and sentence count against the limit.</p>
+        <span class="card-link">Enter matchup <span class="arrow">→</span></span>
+      </a>
+
+      <a class="matchup-card" href="tools/units.html">
+        <div class="card-top">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M11 8h2M8 11v2"/></svg>
+          </div>
+          <span class="card-num">05</span>
+        </div>
+        <h3>Unit Converter</h3>
+        <p>Convert length, weight, temperature, and volume for chemistry, physics, and everyday homework.</p>
+        <span class="card-link">Enter matchup <span class="arrow">→</span></span>
+      </a>
+
+      <a class="matchup-card" href="tools/flashcards.html">
+        <div class="card-top">
+          <div class="card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="14" height="10" rx="2"/><path d="M7 19h14M7 19v-6"/></svg>
+          </div>
+          <span class="card-num">06</span>
+        </div>
+        <h3>Flashcard Trainer</h3>
+        <p>Build your own deck, flip through it, and shuffle for a quick memory drill before the quiz.</p>
+        <span class="card-link">Enter matchup <span class="arrow">→</span></span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-inner">
+    <p>© 2026 1v1Center. Built for students, by students. No data leaves your browser.</p>
+    <div class="footer-links">
+      <a href="tools/gpa.html">GPA</a>
+      <a href="tools/grades.html">Grades</a>
+      <a href="tools/pomodoro.html">Timer</a>
+      <a href="tools/words.html">Words</a>
+      <a href="tools/units.html">Units</a>
+      <a href="tools/flashcards.html">Flashcards</a>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcard Trainer — 1v1Center</title>
+<meta name="description" content="Build your own flashcard deck and drill it before a quiz or exam.">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="tag"><span>1V1</span></span> Center</a>
+    <nav class="nav-links">
+      <a href="../index.html" data-nav="index.html">Home</a>
+      <a href="../index.html#tools" data-nav="tools">Tools</a>
+      <a href="pomodoro.html" data-nav="pomodoro.html">Study Timer</a>
+      <a href="gpa.html" data-nav="gpa.html">GPA</a>
+    </nav>
+    <a class="btn btn-primary" href="../index.html#tools">All tools</a>
+  </div>
+</div>
+
+<div class="tool-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> / <a href="../index.html#tools">Tools</a> / Flashcard Trainer</div>
+    <span class="badge">Matchup 06</span>
+    <h1 class="mt-12">Flashcard Trainer</h1>
+    <p>Build a deck of terms and definitions, then drill through it. Click a card to flip it, shuffle when you want a fresh order.</p>
+  </div>
+</div>
+
+<div class="container tool-body">
+
+  <div class="panel">
+    <h3>Build Your Deck</h3>
+    <div class="field">
+      <label for="card-term">Term / Question</label>
+      <input type="text" id="card-term" placeholder="e.g. Mitochondria">
+    </div>
+    <div class="field">
+      <label for="card-def">Definition / Answer</label>
+      <input type="text" id="card-def" placeholder="e.g. The powerhouse of the cell">
+    </div>
+    <button class="btn btn-primary" id="add-card" type="button">+ Add card</button>
+
+    <table class="data-table mt-24" id="deck-table">
+      <thead><tr><th>Term</th><th>Definition</th><th></th></tr></thead>
+      <tbody id="deck-rows"></tbody>
+    </table>
+    <p class="small-note">Your deck lives only in this browser tab — reloading the page will reset it.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Drill</h3>
+    <div class="deck-progress" id="deck-progress">Card 0 of 0</div>
+    <div class="flashcard" id="flashcard">
+      <div class="flashcard-inner">
+        <div class="flashcard-face front" id="face-front">Add a card to start drilling</div>
+        <div class="flashcard-face back" id="face-back"></div>
+      </div>
+    </div>
+    <div class="timer-controls">
+      <button class="btn btn-ghost" id="prev-card" type="button">← Prev</button>
+      <button class="btn btn-primary" id="flip-card" type="button">Flip</button>
+      <button class="btn btn-ghost" id="next-card" type="button">Next →</button>
+    </div>
+    <div class="timer-controls">
+      <button class="btn btn-ghost" id="shuffle-deck" type="button">🔀 Shuffle</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <p>© 2026 1v1Center. Built for students, by students. No data leaves your browser.</p>
+    <div class="footer-links">
+      <a href="gpa.html">GPA</a>
+      <a href="grades.html">Grades</a>
+      <a href="pomodoro.html">Timer</a>
+      <a href="words.html">Words</a>
+      <a href="units.html">Units</a>
+      <a href="flashcards.html">Flashcards</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script>
+let deck = [
+  { term: 'Mitochondria', def: 'The organelle that produces most of a cell\'s ATP energy' },
+  { term: 'Photosynthesis', def: 'The process plants use to convert light into chemical energy' },
+  { term: 'Pythagorean theorem', def: 'a² + b² = c², relating the sides of a right triangle' }
+];
+let currentIndex = 0;
+
+const deckRowsEl = document.getElementById('deck-rows');
+const flashcardEl = document.getElementById('flashcard');
+const faceFrontEl = document.getElementById('face-front');
+const faceBackEl = document.getElementById('face-back');
+const progressEl = document.getElementById('deck-progress');
+
+function renderDeckTable(){
+  deckRowsEl.innerHTML = '';
+  deck.forEach((card, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(card.term)}</td><td>${escapeHtml(card.def)}</td>
+      <td><button class="row-remove" data-index="${i}" type="button" title="Remove card">✕</button></td>`;
+    deckRowsEl.appendChild(tr);
+  });
+  deckRowsEl.querySelectorAll('.row-remove').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.index, 10);
+      deck.splice(idx, 1);
+      if (currentIndex >= deck.length) currentIndex = Math.max(deck.length - 1, 0);
+      renderDeckTable();
+      renderCard();
+    });
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function renderCard(){
+  flashcardEl.classList.remove('flipped');
+  if (deck.length === 0){
+    progressEl.textContent = 'Card 0 of 0';
+    faceFrontEl.textContent = 'Add a card to start drilling';
+    faceBackEl.textContent = '';
+    return;
+  }
+  currentIndex = ((currentIndex % deck.length) + deck.length) % deck.length;
+  progressEl.textContent = `Card ${currentIndex + 1} of ${deck.length}`;
+  faceFrontEl.textContent = deck[currentIndex].term;
+  faceBackEl.textContent = deck[currentIndex].def;
+}
+
+document.getElementById('add-card').addEventListener('click', () => {
+  const termEl = document.getElementById('card-term');
+  const defEl = document.getElementById('card-def');
+  const term = termEl.value.trim();
+  const def = defEl.value.trim();
+  if (!term || !def) return;
+  deck.push({ term, def });
+  termEl.value = '';
+  defEl.value = '';
+  termEl.focus();
+  renderDeckTable();
+  if (deck.length === 1) renderCard();
+});
+
+flashcardEl.addEventListener('click', () => {
+  if (deck.length === 0) return;
+  flashcardEl.classList.toggle('flipped');
+});
+document.getElementById('flip-card').addEventListener('click', () => {
+  if (deck.length === 0) return;
+  flashcardEl.classList.toggle('flipped');
+});
+
+document.getElementById('prev-card').addEventListener('click', () => {
+  if (deck.length === 0) return;
+  currentIndex--;
+  renderCard();
+});
+document.getElementById('next-card').addEventListener('click', () => {
+  if (deck.length === 0) return;
+  currentIndex++;
+  renderCard();
+});
+
+document.getElementById('shuffle-deck').addEventListener('click', () => {
+  for (let i = deck.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  currentIndex = 0;
+  renderDeckTable();
+  renderCard();
+});
+
+renderDeckTable();
+renderCard();
+</script>
+</body>
+</html>

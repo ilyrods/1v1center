@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Timer — 1v1Center</title>
+<meta name="description" content="A Pomodoro-style focus and break timer for study sessions, with adjustable round lengths.">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="tag"><span>1V1</span></span> Center</a>
+    <nav class="nav-links">
+      <a href="../index.html" data-nav="index.html">Home</a>
+      <a href="../index.html#tools" data-nav="tools">Tools</a>
+      <a href="pomodoro.html" data-nav="pomodoro.html">Study Timer</a>
+      <a href="gpa.html" data-nav="gpa.html">GPA</a>
+    </nav>
+    <a class="btn btn-primary" href="../index.html#tools">All tools</a>
+  </div>
+</div>
+
+<div class="tool-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> / <a href="../index.html#tools">Tools</a> / Study Timer</div>
+    <span class="badge">Matchup 03</span>
+    <h1 class="mt-12">Study Timer</h1>
+    <p>Focus rounds and break rounds, back to back — the Pomodoro method. Set your own round lengths below, or use the defaults, then hit start.</p>
+  </div>
+</div>
+
+<div class="container tool-body">
+
+  <div class="panel">
+    <h3>Timer</h3>
+    <div class="mode-switch">
+      <button class="active" data-mode="focus" type="button">Focus</button>
+      <button data-mode="short" type="button">Short Break</button>
+      <button data-mode="long" type="button">Long Break</button>
+    </div>
+
+    <div class="timer-mode" id="timer-mode-label">Round 1 · Focus</div>
+    <div class="timer-ring-wrap">
+      <div class="timer-display" id="timer-display">25:00</div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="btn btn-primary" id="start-btn" type="button">Start</button>
+      <button class="btn btn-ghost" id="reset-btn" type="button">Reset</button>
+      <button class="btn btn-ghost" id="skip-btn" type="button">Skip round</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Round Lengths</h3>
+    <div class="field">
+      <label for="focus-min">Focus round (minutes)</label>
+      <input type="number" id="focus-min" min="1" max="120" value="25">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="short-min">Short break (minutes)</label>
+        <input type="number" id="short-min" min="1" max="60" value="5">
+      </div>
+      <div class="field">
+        <label for="long-min">Long break (minutes)</label>
+        <input type="number" id="long-min" min="1" max="60" value="15">
+      </div>
+    </div>
+    <div class="field">
+      <label for="rounds-before-long">Focus rounds before a long break</label>
+      <input type="number" id="rounds-before-long" min="1" max="10" value="4">
+    </div>
+    <div class="stat-line"><span>Completed focus rounds</span><span class="v" id="completed-count">0</span></div>
+    <p class="small-note">The timer keeps running as long as this tab is open. Changing the round lengths applies the next time that round starts.</p>
+  </div>
+
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <p>© 2026 1v1Center. Built for students, by students. No data leaves your browser.</p>
+    <div class="footer-links">
+      <a href="gpa.html">GPA</a>
+      <a href="grades.html">Grades</a>
+      <a href="pomodoro.html">Timer</a>
+      <a href="words.html">Words</a>
+      <a href="units.html">Units</a>
+      <a href="flashcards.html">Flashcards</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script>
+const modes = {
+  focus: { label: 'Focus', color: '#C6FF3A' },
+  short: { label: 'Short Break', color: '#4CC9F0' },
+  long:  { label: 'Long Break', color: '#4CC9F0' }
+};
+
+let currentMode = 'focus';
+let secondsLeft = 25 * 60;
+let timerId = null;
+let running = false;
+let completedFocusRounds = 0;
+
+const displayEl = document.getElementById('timer-display');
+const modeLabelEl = document.getElementById('timer-mode-label');
+const startBtn = document.getElementById('start-btn');
+const completedEl = document.getElementById('completed-count');
+
+function minutesFor(mode){
+  if (mode === 'focus') return parseInt(document.getElementById('focus-min').value, 10) || 25;
+  if (mode === 'short') return parseInt(document.getElementById('short-min').value, 10) || 5;
+  return parseInt(document.getElementById('long-min').value, 10) || 15;
+}
+
+function formatTime(totalSeconds){
+  const m = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+  const s = Math.floor(totalSeconds % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function updateDisplay(){
+  displayEl.textContent = formatTime(secondsLeft);
+  document.title = `${formatTime(secondsLeft)} · ${modes[currentMode].label} — 1v1Center`;
+}
+
+function setMode(mode, resetSeconds = true){
+  currentMode = mode;
+  document.querySelectorAll('.mode-switch button').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  const roundsBeforeLong = parseInt(document.getElementById('rounds-before-long').value, 10) || 4;
+  const roundNum = completedFocusRounds + 1;
+  modeLabelEl.textContent = mode === 'focus'
+    ? `Round ${roundNum} · Focus`
+    : `${modes[mode].label}`;
+  if (resetSeconds) secondsLeft = minutesFor(mode) * 60;
+  updateDisplay();
+}
+
+function nextMode(){
+  const roundsBeforeLong = parseInt(document.getElementById('rounds-before-long').value, 10) || 4;
+  if (currentMode === 'focus'){
+    completedFocusRounds++;
+    completedEl.textContent = completedFocusRounds;
+    const nextIsLong = completedFocusRounds % roundsBeforeLong === 0;
+    setMode(nextIsLong ? 'long' : 'short');
+  } else {
+    setMode('focus');
+  }
+}
+
+function tick(){
+  if (secondsLeft <= 0){
+    nextMode();
+    return;
+  }
+  secondsLeft--;
+  updateDisplay();
+}
+
+function start(){
+  if (running) return;
+  running = true;
+  startBtn.textContent = 'Pause';
+  timerId = setInterval(tick, 1000);
+}
+
+function pause(){
+  running = false;
+  startBtn.textContent = 'Start';
+  clearInterval(timerId);
+}
+
+startBtn.addEventListener('click', () => running ? pause() : start());
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  pause();
+  setMode(currentMode);
+});
+
+document.getElementById('skip-btn').addEventListener('click', () => {
+  pause();
+  nextMode();
+});
+
+document.querySelectorAll('.mode-switch button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    pause();
+    setMode(btn.dataset.mode);
+  });
+});
+
+['focus-min','short-min','long-min'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => {
+    if (!running) setMode(currentMode);
+  });
+});
+
+setMode('focus');
+</script>
+</body>
+</html>

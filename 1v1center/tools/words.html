@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word &amp; Character Counter — 1v1Center</title>
+<meta name="description" content="Count words, characters, sentences, and reading time for essays and assignments.">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="tag"><span>1V1</span></span> Center</a>
+    <nav class="nav-links">
+      <a href="../index.html" data-nav="index.html">Home</a>
+      <a href="../index.html#tools" data-nav="tools">Tools</a>
+      <a href="pomodoro.html" data-nav="pomodoro.html">Study Timer</a>
+      <a href="gpa.html" data-nav="gpa.html">GPA</a>
+    </nav>
+    <a class="btn btn-primary" href="../index.html#tools">All tools</a>
+  </div>
+</div>
+
+<div class="tool-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> / <a href="../index.html#tools">Tools</a> / Word &amp; Character Counter</div>
+    <span class="badge">Matchup 04</span>
+    <h1 class="mt-12">Word &amp; Character Counter</h1>
+    <p>Paste your essay or response below to check it against a word or character limit before you submit.</p>
+  </div>
+</div>
+
+<div class="container tool-body">
+
+  <div class="panel">
+    <h3>Your Text</h3>
+    <div class="field">
+      <textarea id="text-input" placeholder="Paste or type your text here…" style="min-height:320px;"></textarea>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="word-limit">Word limit (optional)</label>
+        <input type="number" id="word-limit" min="0" placeholder="e.g. 500">
+      </div>
+      <div class="field">
+        <label for="char-limit">Character limit (optional)</label>
+        <input type="number" id="char-limit" min="0" placeholder="e.g. 2500">
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Result</h3>
+    <div class="result-label">Word count</div>
+    <div class="result-big" id="word-count">0</div>
+
+    <div class="mt-24">
+      <div class="stat-line"><span>Characters (with spaces)</span><span class="v" id="char-count">0</span></div>
+      <div class="stat-line"><span>Characters (no spaces)</span><span class="v" id="char-count-nospace">0</span></div>
+      <div class="stat-line"><span>Sentences</span><span class="v" id="sentence-count">0</span></div>
+      <div class="stat-line"><span>Paragraphs</span><span class="v" id="paragraph-count">0</span></div>
+      <div class="stat-line"><span>Estimated reading time</span><span class="v" id="reading-time">0 min</span></div>
+      <div class="stat-line"><span>Words remaining (limit)</span><span class="v" id="word-remaining">—</span></div>
+      <div class="stat-line"><span>Characters remaining (limit)</span><span class="v" id="char-remaining">—</span></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <p>© 2026 1v1Center. Built for students, by students. No data leaves your browser.</p>
+    <div class="footer-links">
+      <a href="gpa.html">GPA</a>
+      <a href="grades.html">Grades</a>
+      <a href="pomodoro.html">Timer</a>
+      <a href="words.html">Words</a>
+      <a href="units.html">Units</a>
+      <a href="flashcards.html">Flashcards</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script>
+const textInput = document.getElementById('text-input');
+const READING_WPM = 200;
+
+function update(){
+  const text = textInput.value;
+  const trimmed = text.trim();
+
+  const words = trimmed.length === 0 ? [] : trimmed.split(/\s+/);
+  const wordCount = words.length;
+
+  const charCount = text.length;
+  const charCountNoSpace = text.replace(/\s/g, '').length;
+
+  const sentenceMatches = trimmed.match(/[^.!?]+[.!?]+/g);
+  const sentenceCount = sentenceMatches ? sentenceMatches.length : (trimmed ? 1 : 0);
+
+  const paragraphs = trimmed.split(/\n\s*\n/).filter(p => p.trim().length > 0);
+  const paragraphCount = trimmed ? Math.max(paragraphs.length, 1) : 0;
+
+  const readingMinutes = wordCount / READING_WPM;
+  const readingLabel = readingMinutes < 1
+    ? `${Math.max(Math.round(readingMinutes * 60), 0)} sec`
+    : `${readingMinutes.toFixed(1)} min`;
+
+  document.getElementById('word-count').textContent = wordCount;
+  document.getElementById('char-count').textContent = charCount;
+  document.getElementById('char-count-nospace').textContent = charCountNoSpace;
+  document.getElementById('sentence-count').textContent = sentenceCount;
+  document.getElementById('paragraph-count').textContent = paragraphCount;
+  document.getElementById('reading-time').textContent = readingLabel;
+
+  const wordLimit = parseInt(document.getElementById('word-limit').value, 10);
+  const charLimit = parseInt(document.getElementById('char-limit').value, 10);
+
+  const wordRemainingEl = document.getElementById('word-remaining');
+  const charRemainingEl = document.getElementById('char-remaining');
+
+  if (!isNaN(wordLimit)){
+    const remaining = wordLimit - wordCount;
+    wordRemainingEl.textContent = remaining;
+    wordRemainingEl.style.color = remaining < 0 ? 'var(--danger)' : 'var(--text)';
+  } else {
+    wordRemainingEl.textContent = '—';
+    wordRemainingEl.style.color = 'var(--text)';
+  }
+
+  if (!isNaN(charLimit)){
+    const remaining = charLimit - charCount;
+    charRemainingEl.textContent = remaining;
+    charRemainingEl.style.color = remaining < 0 ? 'var(--danger)' : 'var(--text)';
+  } else {
+    charRemainingEl.textContent = '—';
+    charRemainingEl.style.color = 'var(--text)';
+  }
+}
+
+textInput.addEventListener('input', update);
+document.getElementById('word-limit').addEventListener('input', update);
+document.getElementById('char-limit').addEventListener('input', update);
+update();
+</script>
+</body>
+</html>

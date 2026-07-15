@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPA Calculator — 1v1Center</title>
+<meta name="description" content="Calculate your semester and cumulative GPA by entering your courses, credits, and grades.">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="tag"><span>1V1</span></span> Center</a>
+    <nav class="nav-links">
+      <a href="../index.html" data-nav="index.html">Home</a>
+      <a href="../index.html#tools" data-nav="tools">Tools</a>
+      <a href="pomodoro.html" data-nav="pomodoro.html">Study Timer</a>
+      <a href="gpa.html" data-nav="gpa.html">GPA</a>
+    </nav>
+    <a class="btn btn-primary" href="../index.html#tools">All tools</a>
+  </div>
+</div>
+
+<div class="tool-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> / <a href="../index.html#tools">Tools</a> / GPA Calculator</div>
+    <span class="badge">Matchup 01</span>
+    <h1 class="mt-12">GPA Calculator</h1>
+    <p>List your courses with credits and letter grade to get your semester GPA. Add your prior GPA and credits to also see your new cumulative GPA.</p>
+  </div>
+</div>
+
+<div class="container tool-body">
+
+  <div class="panel">
+    <h3>Your Courses</h3>
+    <table class="data-table" id="course-table">
+      <thead>
+        <tr><th style="width:44%">Course</th><th style="width:20%">Credits</th><th style="width:26%">Grade</th><th></th></tr>
+      </thead>
+      <tbody id="course-rows"></tbody>
+    </table>
+    <button class="btn btn-ghost mt-24" id="add-row" type="button">+ Add course</button>
+
+    <div class="field-row mt-24" style="border-top:1px solid var(--line-soft); padding-top:20px;">
+      <div class="field">
+        <label for="prior-gpa">Prior cumulative GPA (optional)</label>
+        <input type="number" id="prior-gpa" step="0.01" min="0" max="4.33" placeholder="e.g. 3.42">
+      </div>
+      <div class="field">
+        <label for="prior-credits">Prior credits earned (optional)</label>
+        <input type="number" id="prior-credits" step="0.5" min="0" placeholder="e.g. 45">
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Result</h3>
+    <div class="result-label">Semester GPA</div>
+    <div class="result-big" id="sem-gpa">0.00</div>
+
+    <div class="mt-24">
+      <div class="stat-line"><span>Semester credits</span><span class="v" id="sem-credits">0</span></div>
+      <div class="stat-line"><span>Semester quality points</span><span class="v" id="sem-points">0.00</span></div>
+      <div class="stat-line"><span>New cumulative GPA</span><span class="v" id="cum-gpa">—</span></div>
+      <div class="stat-line"><span>New total credits</span><span class="v" id="cum-credits">—</span></div>
+    </div>
+    <p class="small-note">Uses a standard 4.0 / 4.33 scale (A+ = 4.0, A = 4.0, A− = 3.7, B+ = 3.3 … F = 0.0). Your school's scale may vary slightly.</p>
+  </div>
+
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <p>© 2026 1v1Center. Built for students, by students. No data leaves your browser.</p>
+    <div class="footer-links">
+      <a href="gpa.html">GPA</a>
+      <a href="grades.html">Grades</a>
+      <a href="pomodoro.html">Timer</a>
+      <a href="words.html">Words</a>
+      <a href="units.html">Units</a>
+      <a href="flashcards.html">Flashcards</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script>
+const GRADE_POINTS = {
+  "A+": 4.0, "A": 4.0, "A-": 3.7,
+  "B+": 3.3, "B": 3.0, "B-": 2.7,
+  "C+": 2.3, "C": 2.0, "C-": 1.7,
+  "D+": 1.3, "D": 1.0, "D-": 0.7,
+  "F": 0.0
+};
+
+const rowsEl = document.getElementById('course-rows');
+let rowId = 0;
+
+function gradeOptions(selected){
+  return Object.keys(GRADE_POINTS).map(g =>
+    `<option value="${g}" ${g === selected ? 'selected' : ''}>${g}</option>`
+  ).join('');
+}
+
+function addRow(name = '', credits = 3, grade = 'A'){
+  rowId++;
+  const tr = document.createElement('tr');
+  tr.dataset.id = rowId;
+  tr.innerHTML = `
+    <td><input type="text" class="course-name" placeholder="e.g. Biology 101" value="${name}"></td>
+    <td><input type="number" class="course-credits" min="0" step="0.5" value="${credits}"></td>
+    <td><select class="course-grade">${gradeOptions(grade)}</select></td>
+    <td><button class="row-remove" type="button" title="Remove course">✕</button></td>
+  `;
+  rowsEl.appendChild(tr);
+  tr.querySelector('.row-remove').addEventListener('click', () => { tr.remove(); calculate(); });
+  tr.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calculate));
+}
+
+function calculate(){
+  let totalCredits = 0, totalPoints = 0;
+  rowsEl.querySelectorAll('tr').forEach(tr => {
+    const credits = parseFloat(tr.querySelector('.course-credits').value) || 0;
+    const grade = tr.querySelector('.course-grade').value;
+    const points = GRADE_POINTS[grade] ?? 0;
+    totalCredits += credits;
+    totalPoints += credits * points;
+  });
+
+  const gpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
+  document.getElementById('sem-gpa').textContent = gpa.toFixed(2);
+  document.getElementById('sem-credits').textContent = totalCredits.toString();
+  document.getElementById('sem-points').textContent = totalPoints.toFixed(2);
+
+  const priorGpa = parseFloat(document.getElementById('prior-gpa').value);
+  const priorCredits = parseFloat(document.getElementById('prior-credits').value);
+
+  if (!isNaN(priorGpa) && !isNaN(priorCredits) && priorCredits >= 0){
+    const priorPoints = priorGpa * priorCredits;
+    const newCredits = priorCredits + totalCredits;
+    const newGpa = newCredits > 0 ? (priorPoints + totalPoints) / newCredits : 0;
+    document.getElementById('cum-gpa').textContent = newGpa.toFixed(2);
+    document.getElementById('cum-credits').textContent = newCredits.toString();
+  } else {
+    document.getElementById('cum-gpa').textContent = '—';
+    document.getElementById('cum-credits').textContent = '—';
+  }
+}
+
+document.getElementById('add-row').addEventListener('click', () => addRow());
+document.getElementById('prior-gpa').addEventListener('input', calculate);
+document.getElementById('prior-credits').addEventListener('input', calculate);
+
+// seed with a few example rows
+addRow('Course 1', 3, 'A');
+addRow('Course 2', 3, 'B+');
+addRow('Course 3', 4, 'A-');
+calculate();
+</script>
+</body>
+</html>
